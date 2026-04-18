@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<meta name="theme-color" content="#0A0A0A">
+<title>Error {{ code }} — Dafi Artsy Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{height:100%;-webkit-text-size-adjust:100%}
+body{
+  background:#0A0A0A;color:#F8F8F8;
+  font-family:'Jost',sans-serif;
+  min-height:100vh;min-height:100dvh;
+  display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:2rem 1.5rem;flex-direction:column;gap:1.25rem;
+}
+img{width:min(160px,60vw);filter:brightness(0) invert(1);opacity:.5}
+.code{font-family:'Playfair Display',serif;font-size:clamp(3.5rem,15vw,5.5rem);color:#C9A84C;font-weight:700;line-height:1}
+.msg{font-size:clamp(.85rem,3vw,.98rem);color:#888;max-width:320px;line-height:1.55}
+.links{display:flex;gap:.85rem;justify-content:center;flex-wrap:wrap;margin-top:.5rem}
+a{
+  color:#C9A84C;text-decoration:none;font-size:.83rem;
+  border:1px solid rgba(201,168,76,.3);padding:.65rem 1.25rem;
+  border-radius:5px;transition:background .2s;
+  min-height:44px;display:inline-flex;align-items:center;
+  -webkit-tap-highlight-color:transparent;
+}
+a:hover,a:active{background:rgba(201,168,76,.1)}
+</style>
+</head>
+<body>
+  <img src="/static/img/dafi-logo.png" alt="Dafi Artsy">
+  <div class="code">{{ code }}</div>
+  <p class="msg">{{ msg }}</p>
+  <div class="links">
+    <a href="javascript:history.back()">← Go Back</a>
+    <a href="/">Home</a>
+  </div>
+</body>
+</html>

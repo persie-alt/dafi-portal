@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}My Gallery — Dafi Artsy Portal{% endblock %}
+{% block page_title %}My Gallery{% endblock %}
+
+{% block nav %}
+<span class="nav-sect">Client</span>
+<a href="/dashboard" class="nav-link active">
+  <span class="nav-icon">🖼</span> My Gallery
+</a>
+<a href="/messages" class="nav-link">
+  <span class="nav-icon">✉</span> Messages
+  {% if unread > 0 %}<span class="badge">{{ unread }}</span>{% endif %}
+</a>
+{% endblock %}
+
+{% block mob_nav %}
+<li>
+  <a href="/dashboard" class="active">
+    <span class="icon">🖼</span>
+    <span>Gallery</span>
+  </a>
+</li>
+<li>
+  <a href="/messages">
+    <span class="icon">✉</span>
+    <span>Messages</span>
+    {% if unread > 0 %}<span class="mob-badge">{{ unread }}</span>{% endif %}
+  </a>
+</li>
+{% if can_download %}
+<li>
+  <a href="/download/gallery">
+    <span class="icon">⬇</span>
+    <span>Download</span>
+  </a>
+</li>
+{% endif %}
+<li>
+  <a href="https://wa.me/256753366795" target="_blank">
+    <span class="icon">📱</span>
+    <span>Contact</span>
+  </a>
+</li>
+{% endblock %}
+
+{% block content %}
+
+<!-- Welcome banner -->
+<div style="
+  background:linear-gradient(135deg,rgba(201,168,76,.09),rgba(201,168,76,.03));
+  border:1px solid rgba(201,168,76,.15);border-radius:8px;
+  padding:1.1rem 1.25rem;margin-bottom:1.25rem;
+">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem;flex-wrap:wrap">
+    <div>
+      <div style="font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--white)">
+        Welcome, {{ session.name }} ✨
+      </div>
+      <div style="font-size:.75rem;color:var(--gray);margin-top:.22rem">
+        {{ my_images|length }} photo{{ 's' if my_images|length != 1 }} in your private gallery
+      </div>
+    </div>
+    <a href="https://wa.me/256753366795" target="_blank"
+       class="btn btn-green" style="flex-shrink:0;white-space:nowrap">
+      📱 WhatsApp Studio
+    </a>
+  </div>
+</div>
+
+<!-- Download banner — only when admin has enabled access -->
+{% if can_download %}
+<div class="dl-banner">
+  <div class="dl-info">
+    <div class="dl-label">⬇ Download Access Active</div>
+    <div class="dl-desc">Download your photos individually or as a ZIP archive.</div>
+    {% if dl_expiry %}
+    <div class="dl-expiry">Access expires: {{ dl_expiry }}</div>
+    {% endif %}
+  </div>
+  <a href="/download/gallery" class="btn btn-blue btn-full-mob">
+    ⬇ &nbsp;Download All (ZIP)
+  </a>
+</div>
+{% endif %}
+
+<!-- Stats — 2 cols on mobile -->
+<div class="g3 stats-grid mb2">
+  <div class="stat-card">
+    <div class="stat-label">My Photos</div>
+    <div class="stat-num">{{ my_images|length }}</div>
+    <div class="stat-sub">Private</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Shared</div>
+    <div class="stat-num">{{ public_images|length }}</div>
+    <div class="stat-sub">Studio gallery</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Downloads</div>
+    <div class="stat-num" style="font-size:1.1rem;margin-top:.4rem">
+      {% if can_download %}
+        <span style="color:#4ade80;font-size:.88rem;font-family:'Jost',sans-serif;font-weight:500">✓ On</span>
+      {% else %}
+        <span style="color:var(--gray2);font-size:.82rem;font-family:'Jost',sans-serif">Off</span>
+      {% endif %}
+    </div>
+    <div class="stat-sub">Studio permission</div>
+  </div>
+</div>
+
+<!-- Private Gallery -->
+<div class="card mb2">
+  <div class="card-header">
+    <span class="card-title">🔒 My Private Gallery</span>
+    <span class="card-hint">Only you can see these</span>
+  </div>
+  <div class="card-body">
+    {% if my_images %}
+    <div class="img-grid">
+      {% for img in my_images %}
+      <div class="img-card">
+        <img src="/img/{{ client_id }}/{{ img.filename }}"
+             alt="{{ img.caption or img.original_name }}"
+             onclick="openLB('/img/{{ client_id }}/{{ img.filename }}')"
+             loading="lazy">
+        {% if can_download %}
+        <div class="img-overlay">
+          <a href="/download/image/{{ img.id }}" class="btn btn-blue btn-sm">⬇ Save</a>
+        </div>
+        {% endif %}
+        <div class="img-card-foot">
+          <span class="img-caption">{{ img.caption or img.original_name }}</span>
+          <span class="badge-vis {{ 'pub' if img.is_public else 'priv' }}">
+            {{ 'pub' if img.is_public else 'priv' }}
+          </span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">
+      <div class="icon">📷</div>
+      <p>No photos yet. Your studio will upload your images here after your session.</p>
+      <br>
+      <a href="https://wa.me/256753366795" target="_blank"
+         class="btn btn-gold" style="margin:0 auto;display:inline-flex">
+        Contact Studio
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Public / Shared Gallery -->
+{% if public_images %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">🌐 Studio's Featured Work</span>
+    <span class="card-hint">Shared by Dafi Artsy</span>
+  </div>
+  <div class="card-body">
+    <div class="img-grid">
+      {% for img in public_images %}
+      <div class="img-card">
+        <img src="/img/{{ img.client_id }}/{{ img.filename }}"
+             alt="{{ img.caption or 'Gallery' }}"
+             onclick="openLB('/img/{{ img.client_id }}/{{ img.filename }}')"
+             loading="lazy">
+        <div class="img-card-foot">
+          <span class="img-caption">{{ img.caption or 'Gallery' }}</span>
+          <span class="badge-vis pub">public</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

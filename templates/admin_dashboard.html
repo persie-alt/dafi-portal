@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block title %}Admin — Dafi Artsy Portal{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block nav %}
+<span class="nav-sect">Admin</span>
+<a href="/admin" class="nav-link active">
+  <span class="nav-icon">⬛</span> Dashboard
+</a>
+<a href="/messages" class="nav-link">
+  <span class="nav-icon">✉</span> Messages
+  {% if unread > 0 %}<span class="badge">{{ unread }}</span>{% endif %}
+</a>
+{% endblock %}
+
+{% block mob_nav %}
+<li>
+  <a href="/admin" class="active">
+    <span class="icon">⬛</span>
+    <span>Dashboard</span>
+  </a>
+</li>
+<li>
+  <a href="/messages">
+    <span class="icon">✉</span>
+    <span>Messages</span>
+    {% if unread > 0 %}<span class="mob-badge">{{ unread }}</span>{% endif %}
+  </a>
+</li>
+<li>
+  <a href="/logout">
+    <span class="icon">⏻</span>
+    <span>Sign Out</span>
+  </a>
+</li>
+{% endblock %}
+
+{% block content %}
+
+<!-- Stats grid — 2 cols on mobile, 4 on desktop -->
+<div class="g4 stats-grid mb2">
+  <div class="stat-card">
+    <div class="stat-label">Clients</div>
+    <div class="stat-num">{{ clients|length }}</div>
+    <div class="stat-sub">Active accounts</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Images</div>
+    <div class="stat-num">{{ images|length }}</div>
+    <div class="stat-sub">Total uploaded</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Public</div>
+    <div class="stat-num">{{ images|selectattr('is_public','equalto',1)|list|length }}</div>
+    <div class="stat-sub">Shared gallery</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">DL Active</div>
+    <div class="stat-num">{{ dl_status.values()|selectattr('active')|list|length }}</div>
+    <div class="stat-sub">With download access</div>
+  </div>
+</div>
+
+<!-- Create + Upload (stacks on mobile) -->
+<div class="g2 mb2">
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">➕ Create Client</span>
+    </div>
+    <div class="card-body">
+      <form method="POST" action="/admin/create-client">
+        <div class="field">
+          <label>Full Name</label>
+          <input type="text" name="name" placeholder="e.g. Sarah Nakato" required>
+        </div>
+        <div class="field">
+          <label>Email Address</label>
+          <input type="email" name="email" inputmode="email" placeholder="client@email.com" required>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="text" name="password" placeholder="Temporary password" required>
+        </div>
+        <button type="submit" class="btn btn-gold btn-full-mob">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">📤 Upload Images</span>
+    </div>
+    <div class="card-body">
+      <form method="POST" action="/admin/upload" enctype="multipart/form-data">
+        <div class="field">
+          <label>Assign to Client</label>
+          <select name="client_id" required>
+            <option value="">— Select a client —</option>
+            {% for c in clients %}
+            <option value="{{ c.id }}">{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>Caption / Session</label>
+          <input type="text" name="caption" placeholder="e.g. Wedding Day">
+        </div>
+        <div class="field">
+          <label>Select Images</label>
+          <input type="file" name="images" multiple
+                 accept="image/png,image/jpeg,image/gif,image/webp"
+                 required style="color:var(--gray);padding:.4rem 0">
+        </div>
+        <div class="field">
+          <label class="toggle-row">
+            <input type="checkbox" name="is_public">
+            Make public (shared gallery)
+          </label>
+        </div>
+        <button type="submit" class="btn btn-gold btn-full-mob">Upload Images</button>
+      </form>
+    </div>
+  </div>
+
+</div>
+
+<!-- Clients Table -->
+<div class="card mb2">
+  <div class="card-header">
+    <span class="card-title">👥 Clients &amp; Download Access</span>
+    <span class="card-hint">{{ clients|length }} clients</span>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Images</th>
+          <th>Download</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in clients %}
+        {% set ds = dl_status[c.id] %}
+        <tr>
+          <td><strong>{{ c.name }}</strong></td>
+          <td style="font-size:.75rem">{{ c.email }}</td>
+          <td>{{ images|selectattr('client_id','equalto',c.id)|list|length }}</td>
+          <td>
+            {% if ds.active %}
+              <span class="dl-state on">✓ Active</span>
+              {% if ds.expiry %}
+              <div style="font-size:.63rem;color:rgba(255,255,255,.22);margin-top:2px">
+                Exp: {{ ds.expiry }}
+              </div>
+              {% endif %}
+            {% elif ds.enabled %}
+              <span class="dl-state expired">⚠ Expired</span>
+            {% else %}
+              <span class="dl-state off">— Off</span>
+            {% endif %}
+          </td>
+          <td>
+            <div style="display:flex;gap:.35rem;flex-wrap:wrap">
+              {% if ds.active %}
+                <form method="POST" action="/admin/download-access/{{ c.id }}">
+                  <input type="hidden" name="action" value="disable">
+                  <button type="submit" class="btn btn-danger btn-sm">Revoke</button>
+                </form>
+              {% else %}
+                <form method="POST" action="/admin/download-access/{{ c.id }}">
+                  <input type="hidden" name="action" value="enable">
+                  <button type="submit" class="btn btn-blue btn-sm">
+                    {{ 'Reset DL' if ds.enabled else 'Enable DL' }}
+                  </button>
+                </form>
+              {% endif %}
+              <form method="POST" action="/admin/delete-client/{{ c.id }}"
+                    onsubmit="return confirm('Delete {{ c.name }} and ALL their data?')">
+                <button class="btn btn-danger btn-sm">Del</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5">
+          <div class="empty"><p>No clients yet — create one above.</p></div>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Images Gallery -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">🖼 All Images</span>
+    <span class="card-hint">{{ images|length }} total</span>
+  </div>
+  <div class="card-body">
+    {% if images %}
+    <div class="img-grid">
+      {% for img in images %}
+      <div class="img-card">
+        <img src="/img/{{ img.client_id }}/{{ img.filename }}"
+             alt="{{ img.caption or img.original_name }}"
+             onclick="openLB('/img/{{ img.client_id }}/{{ img.filename }}')"
+             loading="lazy">
+        <div class="img-overlay">
+          <form method="POST" action="/admin/toggle/{{ img.id }}">
+            <button type="submit" class="btn btn-outline btn-sm">
+              {{ '🌐' if img.is_public else '🔒' }}
+            </button>
+          </form>
+          <form method="POST" action="/admin/delete-image/{{ img.id }}"
+                onsubmit="return confirm('Delete permanently?')">
+            <button type="submit" class="btn btn-danger btn-sm">🗑</button>
+          </form>
+        </div>
+        <div class="img-card-foot">
+          <span class="img-caption">{{ img.client_name }}</span>
+          <span class="badge-vis {{ 'pub' if img.is_public else 'priv' }}">
+            {{ 'pub' if img.is_public else 'priv' }}
+          </span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">
+      <div class="icon">📷</div>
+      <p>No images uploaded yet.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

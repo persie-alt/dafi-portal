@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Messages — Dafi Artsy Portal{% endblock %}
+{% block page_title %}Messages{% endblock %}
+
+{% block nav %}
+{% if session.role == 'admin' %}
+<span class="nav-sect">Admin</span>
+<a href="/admin" class="nav-link"><span class="nav-icon">⬛</span> Dashboard</a>
+<a href="/messages" class="nav-link active"><span class="nav-icon">✉</span> Messages</a>
+{% else %}
+<span class="nav-sect">Client</span>
+<a href="/dashboard" class="nav-link"><span class="nav-icon">🖼</span> My Gallery</a>
+<a href="/messages" class="nav-link active"><span class="nav-icon">✉</span> Messages</a>
+{% endif %}
+{% endblock %}
+
+{% block mob_nav %}
+{% if session.role == 'admin' %}
+<li>
+  <a href="/admin"><span class="icon">⬛</span><span>Dashboard</span></a>
+</li>
+<li>
+  <a href="/messages" class="active"><span class="icon">✉</span><span>Messages</span></a>
+</li>
+<li>
+  <a href="/logout"><span class="icon">⏻</span><span>Sign Out</span></a>
+</li>
+{% else %}
+<li>
+  <a href="/dashboard"><span class="icon">🖼</span><span>Gallery</span></a>
+</li>
+<li>
+  <a href="/messages" class="active"><span class="icon">✉</span><span>Messages</span></a>
+</li>
+<li>
+  <a href="https://wa.me/256753366795" target="_blank">
+    <span class="icon">📱</span><span>Contact</span>
+  </a>
+</li>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<!-- On mobile: stacked. On desktop: side by side -->
+<div class="g2">
+
+  <!-- INBOX -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">📥 Inbox</span>
+      <span class="card-hint">{{ inbox|length }} messages</span>
+    </div>
+    <div class="card-body" style="max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;-webkit-overflow-scrolling:touch">
+      {% if inbox %}
+        {% for msg in inbox %}
+        <div class="msg-bubble recv">
+          <div class="msg-meta">
+            <strong style="color:var(--gold)">{{ msg.sender_name }}</strong>
+            &nbsp;·&nbsp; {{ msg.sent_at[:16]|replace('T',' ') }}
+          </div>
+          <div class="msg-body">{{ msg.body }}</div>
+        </div>
+        {% endfor %}
+      {% else %}
+      <div class="empty" style="margin:auto">
+        <div class="icon">📭</div>
+        <p>No messages yet.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- COMPOSE -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">✍ Compose</span>
+    </div>
+    <div class="card-body">
+      {% if session.role == 'admin' %}
+      <form method="POST" action="/messages/send">
+        <div class="field">
+          <label>Send To</label>
+          <select name="recipient_id" required>
+            <option value="">— Select client —</option>
+            {% for c in clients %}
+            <option value="{{ c.id }}">{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>Message</label>
+          <textarea name="body" rows="5" placeholder="Type your message..."
+                    required style="resize:vertical;min-height:120px"></textarea>
+        </div>
+        <button type="submit" class="btn btn-gold btn-full-mob">Send Message</button>
+      </form>
+
+      {% else %}
+      <p style="font-size:.79rem;color:var(--gray);margin-bottom:1rem;line-height:1.55">
+        Send a message directly to the Dafi Artsy studio team.
+      </p>
+      <form method="POST" action="/messages/send">
+        <div class="field">
+          <label>Your Message</label>
+          <textarea name="body" rows="5"
+                    placeholder="Ask about your photos, delivery, packages..."
+                    required style="resize:vertical;min-height:120px"></textarea>
+        </div>
+        <button type="submit" class="btn btn-gold btn-full-mob">Send to Studio</button>
+      </form>
+
+      <div style="margin-top:1.25rem;padding-top:1.1rem;border-top:1px solid rgba(255,255,255,.06)">
+        <p style="font-size:.73rem;color:var(--gray);margin-bottom:.65rem">Or reach us directly:</p>
+        <a href="https://wa.me/256753366795" target="_blank"
+           class="btn btn-green btn-full-mob">
+          📱 &nbsp;WhatsApp: 0753 366 795
+        </a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

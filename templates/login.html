@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="theme-color" content="#0A0A0A">
+<title>Sign In — Dafi Artsy Client Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#C9A84C;--gold-lt:#E2C47A;
+  --black:#0A0A0A;--dark2:#181818;
+  --white:#F8F8F8;--gray:#888;--gray2:#444;
+}
+html{height:100%;-webkit-text-size-adjust:100%}
+body{min-height:100%;min-height:100dvh;background:var(--black);font-family:'Jost',sans-serif;display:flex;flex-direction:column}
+
+/* ── DESKTOP: side-by-side ── */
+@media(min-width:769px){
+  body{flex-direction:row;min-height:100vh}
+
+  .left{
+    flex:1;position:relative;overflow:hidden;
+    background:linear-gradient(155deg,#0c0c0c 0%,#14110a 55%,#0c0c0c 100%);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .left::before{
+    content:'';position:absolute;inset:0;
+    background:radial-gradient(ellipse 65% 75% at 35% 50%,rgba(201,168,76,.12) 0%,transparent 65%),
+               radial-gradient(ellipse 40% 45% at 80% 15%,rgba(201,168,76,.06) 0%,transparent 60%);
+  }
+  .grid-bg{
+    position:absolute;inset:0;
+    background-image:linear-gradient(rgba(201,168,76,.065) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(201,168,76,.065) 1px,transparent 1px);
+    background-size:52px 52px;
+    mask-image:radial-gradient(ellipse 80% 80% at center,#000 20%,transparent 72%);
+    -webkit-mask-image:radial-gradient(ellipse 80% 80% at center,#000 20%,transparent 72%);
+  }
+  .left-content{position:relative;z-index:2;text-align:center;padding:2.5rem;max-width:420px}
+  .dafi-hero-logo{margin-bottom:2rem}
+  .dafi-hero-logo img{width:210px;filter:brightness(0) invert(1);opacity:.9}
+  .sep{width:48px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:1.6rem auto}
+  .tagline{font-family:'Playfair Display',serif;font-size:1.9rem;color:var(--white);line-height:1.35;margin-bottom:.7rem}
+  .tagline em{color:var(--gold);font-style:normal}
+  .sub-tag{font-size:.75rem;color:var(--gray);letter-spacing:.1em}
+  .deco{position:absolute;bottom:-70px;right:-70px;width:300px;height:300px;border-radius:50%;border:1px solid rgba(201,168,76,.07);box-shadow:0 0 0 55px rgba(201,168,76,.025),0 0 0 110px rgba(201,168,76,.015);pointer-events:none}
+
+  .right{width:460px;background:var(--dark2);display:flex;flex-direction:column;border-left:1px solid rgba(201,168,76,.1);position:relative}
+  .right::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold) 40%,var(--gold-lt) 60%,transparent)}
+  .mobile-header{display:none}
+  .form-area{flex:1;display:flex;flex-direction:column;justify-content:center;padding:2.75rem 3rem}
+  .form-footer{padding:1.15rem 3rem 1.5rem;border-top:1px solid rgba(255,255,255,.05);display:flex;flex-direction:column;align-items:center;gap:.5rem}
+}
+
+/* ── MOBILE: stacked, full-width ── */
+@media(max-width:768px){
+  body{flex-direction:column;background:var(--dark2)}
+  .left{display:none}
+
+  /* Mobile header strip */
+  .mobile-header{
+    background:var(--black);
+    padding:1.25rem 1.5rem;
+    display:flex;align-items:center;justify-content:center;
+    border-bottom:1px solid rgba(201,168,76,.15);
+    position:relative;
+  }
+  .mobile-header::after{
+    content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,transparent,var(--gold) 40%,var(--gold-lt) 60%,transparent);
+  }
+  .mobile-header img{width:160px;filter:brightness(0) invert(1);opacity:.9}
+
+  .right{flex:1;display:flex;flex-direction:column;border:none}
+  .right::before{display:none}
+  .form-area{flex:1;padding:1.75rem 1.5rem 1rem;display:flex;flex-direction:column;justify-content:flex-start}
+  .form-footer{padding:.9rem 1.5rem 1.25rem;border-top:1px solid rgba(255,255,255,.05);display:flex;flex-direction:column;align-items:center;gap:.4rem}
+}
+
+/* ── SHARED FORM STYLES ── */
+.portal-tag{font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:.45rem}
+.form-h{font-family:'Playfair Display',serif;font-size:1.85rem;color:var(--white);margin-bottom:.4rem;font-weight:600}
+.form-desc{font-size:.82rem;color:var(--gray);margin-bottom:1.75rem;line-height:1.65}
+
+.alert{padding:.72rem 1rem;border-radius:6px;font-size:.82rem;margin-bottom:1.1rem}
+.alert.error{background:rgba(255,60,60,.1);border:1px solid rgba(255,60,60,.25);color:#ff8585}
+.alert.success{background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.25);color:var(--gold-lt)}
+
+.field{margin-bottom:1.1rem}
+.field label{display:block;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gray);margin-bottom:.4rem}
+.field input{
+  width:100%;background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.12);border-radius:6px;
+  padding:.88rem 1rem;color:var(--white);
+  font-family:'Jost',sans-serif;font-size:1rem;
+  outline:none;transition:border-color .2s,box-shadow .2s;
+  -webkit-appearance:none;appearance:none;
+}
+.field input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.12)}
+.field input::placeholder{color:rgba(255,255,255,.2)}
+
+.submit-btn{
+  width:100%;padding:1rem;margin-top:.25rem;
+  background:var(--gold);color:var(--black);
+  border:none;border-radius:6px;cursor:pointer;
+  font-family:'Jost',sans-serif;font-size:.82rem;
+  font-weight:600;letter-spacing:.22em;text-transform:uppercase;
+  transition:background .2s;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+.submit-btn:hover{background:var(--gold-lt)}
+.submit-btn:active{background:#b8943e}
+
+.contact-note{margin-top:1.5rem;text-align:center}
+.contact-note p{font-size:.74rem;color:rgba(255,255,255,.28)}
+.contact-note a{color:var(--gold);text-decoration:none;font-weight:500}
+
+.dev-label{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.2)}
+.untethered-img{width:110px;opacity:.4;filter:brightness(0) invert(1)}
+</style>
+</head>
+<body>
+
+<!-- Mobile-only header (logo) -->
+<div class="mobile-header">
+  <img src="/static/img/dafi-logo.png" alt="Dafi Artsy Photography">
+</div>
+
+<!-- Desktop left panel -->
+<div class="left">
+  <div class="grid-bg"></div>
+  <div class="left-content">
+    <div class="dafi-hero-logo">
+      <img src="/static/img/dafi-logo.png" alt="Dafi Artsy Photography">
+    </div>
+    <div class="sep"></div>
+    <h2 class="tagline">Your memories,<br><em>privately</em> preserved.</h2>
+    <p class="sub-tag">Secure Private Client Portal</p>
+  </div>
+  <div class="deco"></div>
+</div>
+
+<!-- Form panel -->
+<div class="right">
+  <div class="form-area">
+    <p class="portal-tag">Private Portal</p>
+    <h1 class="form-h">Welcome back</h1>
+    <p class="form-desc">Sign in to access your exclusive gallery and studio communications.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="alert {{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="/login" autocomplete="on">
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input id="email" type="email" name="email" inputmode="email"
+               placeholder="you@example.com" required autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password"
+               placeholder="••••••••" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="submit-btn">Sign In to Portal</button>
+    </form>
+
+    <div class="contact-note">
+      <p>Need access? Contact the studio →
+        <a href="tel:+256753366795">0753 366 795</a></p>
+      <p style="margin-top:.3rem;font-size:.68rem;color:rgba(255,255,255,.15)">
+        Makindye, Lukuli Road · Kampala</p>
+    </div>
+  </div>
+
+  <div class="form-footer">
+    <span class="dev-label">Developed by</span>
+    <img src="/static/img/untethered-logo.png" alt="Untethered Studio" class="untethered-img">
+  </div>
+</div>
+
+</body>
+</html>
